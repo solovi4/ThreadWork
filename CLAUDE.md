@@ -1,6 +1,6 @@
 # ThreadWork — заметки для Claude
 
-Electron + React приложение: Jira Cloud (netevia.atlassian.net, доска «Netevia» id 5, проект NHQ) + GitLab (git.netevia.dev через `glab`) + агенты Claude Code + Tempo. Репозиторий: https://github.com/anna933/ThreadWork, ветка `main`.
+Electron + React приложение: Jira Cloud (netevia.atlassian.net, доска «Netevia» id 5, проект NHQ) + GitLab (git.netevia.dev через `glab`) + агенты Claude Code + Tempo. Репозиторий: личный форк https://github.com/solovi4/ThreadWork (`origin`), ветка `main`, папка `D:\work\ThreadWorkSolo`. Основной репозиторий — https://github.com/anna933/ThreadWork (`upstream`): изменения оттуда — `git fetch upstream` и `git merge upstream/main`, только по просьбе пользователя; в `upstream` ничего не пушить.
 
 Перед работой прочитай:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — модули, опрос, статусы MR, запуски Claude.
@@ -16,13 +16,13 @@ PowerShell блокирует `npm.ps1` — всегда `npm.cmd`.
 | Тесты | `npm.cmd test` (node:test, `test/logic.test.cjs`) |
 | Сборка интерфейса | `npx.cmd vite build` |
 | Установщик | `npm.cmd run dist` → `release\ThreadWork Setup <версия>.exe` |
-| Установка (дать пользователю одной строкой) | `Start-Process "D:\Work\ThreadWork\release\ThreadWork Setup 0.1.31.exe"` |
+| Установка (дать пользователю одной строкой) | `Start-Process "D:\work\ThreadWorkSolo\release\ThreadWork Setup 0.1.31.exe"` |
 
 Данные приложения: `%APPDATA%\ThreadWork\` (`settings.json`, `runs.json` — запуски и их логи, `claudeTime.json` — время Claude для Tempo, `secrets.json` — **не читать**).
 
 ## Порядок работы
 
-- Коммиты прямо в `main`. Пушить только после явного «Да, запушь». Никогда не force-push, не трогать теги.
+- Коммиты прямо в `main`. Пушить (только в `origin`) только после явного «Да, запушь». Никогда не force-push, не трогать теги.
 - Сообщение коммита: заголовок + список «Fixed: …» / «Added: …» с причиной. В конце строка `Co-Authored-By`.
 - Меняется видимая функция — в том же коммите обновить `README.md` (список возможностей) и `docs/USER_GUIDE.md`; меняется правило поведения — `docs/DECISIONS.md`.
 - Новая чистая логика — в `electron/logic.cjs` или `electron/prompt.cjs` с тестом в `test/logic.test.cjs`.
