@@ -158,7 +158,7 @@ async function refreshUsage(maxAgeMs = 0) {
     }
     return u;
   } catch (e) {
-    send('usage', { ok: false, error: e.message });
+    send('usage', { ok: false, error: e.message, auth: require('./logic.cjs').isAuthError(e.message) });
     throw e;
   }
 }
@@ -321,6 +321,7 @@ function registerIpc() {
   handle('dev:stop', (id) => runner.stop(id));
   handle('dev:diff', (id) => runner.diff(id));
   handle('dev:terminal', (id) => runner.openTerminal(id));
+  handle('claude:login', () => runner.openLogin());
   handle('dev:editor', (id) => runner.openEditor(id));
   handle('dev:pushMr', async (id) => {
     const r = runner.get(id);

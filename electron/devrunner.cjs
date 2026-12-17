@@ -7,6 +7,7 @@ const store = require('./store.cjs');
 const jira = require('./jira.cjs');
 const gitlab = require('./gitlab.cjs');
 const prompts = require('./prompt.cjs');
+const { isAuthError } = require('./logic.cjs');
 const { parseStreamLine, permissionArgs, branchName, projectForIssue, lineForTarget, quoteCmdArg, normalizeRepoUrl, submoduleProjects, pushOrder, mergedMrFor, parseQuestions, approvalBlockers, NEUTRAL_NOTE, parseFindings, createActivityClock, updateContext, updateAgents, wallClockTime, sessionMeta, sessionStats, sessionToLog, isUnder, reviewWorktreePath, devWorktreePath, resolveWikiDir, effortFor, lastEffort, safeFileName, withAttachments, parseComponents, planComponents, extractTaskPlan, markdownToJiraWiki, TASK_PLAN_START, TASK_PLAN_END, TASK_PLAN_SIGNATURE, findJiraPlan, pickTaskPlan } = require('./logic.cjs');
 const summarizer = require('./summary.cjs');
 
@@ -201,6 +202,7 @@ class DevRunner extends EventEmitter {
     r.kind = job.kind;
     r.status = 'queued';
     r.error = null;
+    r.authError = false;
     r.stopRequested = false;
     r.needsAnswer = false; // ответ или новое задание снимают «ждёт ответа»
     r.questions = [];
@@ -967,6 +969,9 @@ class DevRunner extends EventEmitter {
       r.error = errBuf.trim().slice(-800);
       this.log(r, { kind: 'error', text: r.error });
     }
+    // истёк вход Claude Code: в чате — кнопка «Войти в Claude» вместо непонятной ошибки 401
+    r.authError = status === 'failed' && isAuthError([r.report, errBuf, ...(r.reviewResults || []).map((x) => x.text)].join('\n'));
+    if (r.authError) this.log(r, { kind: 'error', text: 'Claude Code: истёк вход. Нажми «Войти в Claude», войди в браузере и повтори запуск.' });
     if (status === 'done' && r.line === 'plan') await this.handlePlan(r);
     await this.collectGitInfo(r).catch(() => {});
     // MR создан или поправлен (ветка запушена) → у задачи в Jira обязательно должны быть компоненты
@@ -1343,6 +1348,13 @@ class DevRunner extends EventEmitter {
       if (isWin) execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
       else child.kill('SIGTERM');
     }
+  }
+
+  /** Окно консоли с `claude auth login`: вход делает сам человек в браузере, токен хранит Claude Code. */
+  openLogin() {
+    const claude = store.getSettings().dev.claudePath || 'claude';
+    if (isWin) spawn(`start "Вход в Claude" cmd /k ${quoteCmdArg(claude)} auth login`, { shell: true, detached: true }).unref();
+    else spawn('x-terminal-emulator', ['-e', `${claude} auth login`], { detached: true }).unref();
   }
 
   /** Интерактивная сессия Claude в терминале в папке задачи. */

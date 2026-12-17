@@ -1043,3 +1043,12 @@ test('splitQueueResults: ошибка по одной задаче не лома
   assert.deepEqual(r.items, [ok]);
   assert.deepEqual(r.failed, [{ key: 'NHQ-2', error: 'GitLab 502' }]);
 });
+
+test('isAuthError: истёкший или отсутствующий вход Claude Code, а не любая ошибка', () => {
+  assert.ok(L.isAuthError('Failed to authenticate. API Error: 401 OAuth access token has expired. Re-authenticate to continue.'));
+  assert.ok(L.isAuthError('Invalid API key · Please run /login'));
+  assert.ok(L.isAuthError('Not logged in'));
+  assert.ok(!L.isAuthError('API Error: 400 model does not support this'));
+  assert.ok(!L.isAuthError('тест вернул 4010 записей'));
+  assert.ok(!L.isAuthError(''));
+});

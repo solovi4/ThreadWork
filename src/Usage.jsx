@@ -51,6 +51,16 @@ export function LimitsBar({ context, agents, procCount = 0 }) {
   );
 }
 
+/** Истёк вход Claude Code: кнопка открывает консоль с `claude auth login`. */
+export function LoginHint({ after = 'нажми «Обновить»' }) {
+  return (
+    <div className="err" style={{ margin: '0 0 10px', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      <span>Claude Code не может работать: истёк вход. Нажми кнопку, войди в браузере, потом {after}.</span>
+      <button className="small primary" onClick={() => api.claudeLogin().catch((e) => alert(e.message))}>Войти в Claude</button>
+    </div>
+  );
+}
+
 /** Лимиты Claude в шапке: сессия и неделя; по клику — подробности. */
 export default function UsageWidget({ open, setOpen }) {
   const [state, setState] = useState({ loading: true });
@@ -58,7 +68,7 @@ export default function UsageWidget({ open, setOpen }) {
 
   useEffect(() => {
     api.usage(false).then((d) => setState({ data: d })).catch((e) => setState({ error: e.message }));
-    return api.onUsage((r) => setState((prev) => (r.ok ? { data: r.data } : { ...prev, error: r.error })));
+    return api.onUsage((r) => setState((prev) => (r.ok ? { data: r.data } : { ...prev, error: r.error, auth: !!r.auth })));
   }, []);
 
   async function refresh() {
@@ -73,7 +83,8 @@ export default function UsageWidget({ open, setOpen }) {
   return (
     <>
       <button className="usage-btn" onClick={() => setOpen(true)} title="Лимиты Claude — подробнее">
-        {state.loading && !state.data ? <span className="faint small">Claude…</span>
+        {state.auth ? <span className="small bad">Claude: нужен вход</span>
+          : state.loading && !state.data ? <span className="faint small">Claude…</span>
           : !limits.length ? <span className="faint small">Лимиты Claude: нет данных</span>
           : (
             <>
@@ -91,6 +102,7 @@ export default function UsageWidget({ open, setOpen }) {
             <button className="small" disabled={busy} onClick={refresh}>{busy ? 'Обновляю…' : 'Обновить'}</button>
           </div>
           {state.error && <div className="err" style={{ margin: '0 0 10px' }}>{state.error}</div>}
+          {state.auth && <LoginHint />}
           {limits.map((l) => (
             <div key={l.key} className="usage-row">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>

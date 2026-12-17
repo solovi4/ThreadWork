@@ -549,6 +549,14 @@ const joinPath = (base, name) => {
  * Папка hq-llm-wiki для агентов: указанная в настройках (если в ней есть WIKI.md),
  * иначе <папка с проектами>\hq-llm-wiki, если она там есть. Нет вики — ''.
  */
+/**
+ * Claude Code не может работать без нового входа: истёк или отозван токен claude.ai, нет входа, неверный ключ.
+ * Такой текст приходит в результате запуска или в stderr; лечится только командой `claude auth login`.
+ */
+function isAuthError(text) {
+  return /OAuth (access )?token (has )?(expired|been revoked)|Failed to authenticate|Re-?authenticate to continue|Not logged in|Please run \/login|Invalid API key|API Error: 401\b/i.test(String(text || ''));
+}
+
 function resolveWikiDir({ configured, reposDir, exists }) {
   const own = String(configured || '').trim().replace(/[\\/]+$/, '');
   if (own) return exists(joinPath(own, 'WIKI.md')) ? own : '';
@@ -1264,7 +1272,7 @@ module.exports = {
   effortFor, lastEffort, modelCatalog,
   CLAUDE_ACTIVITIES, isTestCommand, createActivityClock, localDate, localTime, matchClaudeAttribute, findMergeableWorklog, mergedWorklogBody,
   extractKeys, mapMrsToIssues, shortRef, projectPath, authorThreads, myReview, mergeBlockers, reviewLevel, mrReviewStatus,
-  statusHints, timeProgress, fmtDuration, parseDuration, parseStreamLine, updateContext, sessionMeta, sessionStats, updateAgents, wallClockTime, sessionIssueKey, sessionToLog, isUnder, defaultWorktreesDir, resolveWikiDir, devWorktreePath, reviewWorktreePath, describeTool, branchName,
+  statusHints, timeProgress, fmtDuration, parseDuration, parseStreamLine, updateContext, sessionMeta, sessionStats, updateAgents, wallClockTime, sessionIssueKey, sessionToLog, isUnder, defaultWorktreesDir, isAuthError, resolveWikiDir, devWorktreePath, reviewWorktreePath, describeTool, branchName,
   projectForIssue, lineForTarget, quoteCmdArg, normalizeRepoUrl, submoduleProjects, pushOrder, mergedMrFor,
   zonedParts, zonedToUtc, dailyWindow, utc, parseQuestions, myOpenThreads, severityCounts, approvalBlockers, parseUsage, NEUTRAL_NOTE, parsePlan, parseFindings,
   pickInProgress, devBusy, NO_DEPLOY, parseComponents, planComponents,

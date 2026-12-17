@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api, Chip, Modal, fmtDur, ago, RUN_STATUS, renderMd, ApprovalAsks, pendingAsks, FindingsAsks, pendingFindings, PlanAsk, pendingPlan } from './ui.jsx';
 import { ClaudeTimeBox } from './Time.jsx';
-import { LimitsBar } from './Usage.jsx';
+import { LimitsBar, LoginHint } from './Usage.jsx';
 import { runSearchText, matchesQuery } from './search.mjs';
 import { isUnread } from './unread.mjs';
 import { timeChat, clock, durText, stopwatch } from './chattime.mjs';
@@ -254,6 +254,7 @@ function RunDetail({ run }) {
           <button disabled={active} onClick={act(() => api.devRemove(run.id))}>{isReview || isPlan || run.imported ? 'Убрать из списка' : 'Удалить worktree'}</button>
         </div>
         {showTime && <ClaudeTimeBox issueKey={run.key} agentSeconds={Math.round((run.agentMs || 0) / 1000)} />}
+        {run.authError && !active && <div style={{ marginTop: 8 }}><LoginHint after="повтори: отправь сообщение в чат или запусти задачу снова" /></div>}
         {(note || run.error) && <div className="err" style={{ margin: '8px 0 0' }}>{note || run.error}</div>}
       </div>
       <div className="chat" ref={logRef}>
